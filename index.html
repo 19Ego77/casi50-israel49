@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0E10">
+<title>Letras Casi 50</title>
+<style>
+/* Idea de diseño: cada canción es un boleto de concierto con su talón numerado y perforación,
+   sobre negro desgastado con los cuatro colores de las manillas (amarillo, violeta, turquesa, fucsia).
+   Una sola vista de página única: repertorio -> canción. Solo tipografías del sistema (sin servicios externos). */
+:root{
+  color-scheme: dark;
+  --bg:#0E0E10;
+  --paper:#18181C;
+  --paper-hi:#222228;
+  --line:#34343C;
+  --ink:#F4EFE6;
+  --ink-soft:#B8B3A8;
+  --yellow:#FACC15;
+  --violet:#A78BFA;
+  --turquoise:#2DD4BF;
+  --fuchsia:#FF3DA0;
+  --font-display:"Arial Narrow","Roboto Condensed","Avenir Next Condensed","Helvetica Neue Condensed","sans-serif-condensed",Impact,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+  --tap:56px;
+  --stub:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 17px/1.45 var(--font-body);
+  min-height:100vh;
+}
+/* Negro desgastado: ruido muy sutil detrás del contenido */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{
+  max-width:560px;margin:0 auto;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+
+/* Franja de cuatro colores (como las manillas) */
+.bars{display:flex;gap:6px}
+.bars i{display:block;flex:1;height:8px;border-radius:99px}
+.bars i:nth-child(1){background:var(--yellow)}
+.bars i:nth-child(2){background:var(--violet)}
+.bars i:nth-child(3){background:var(--turquoise)}
+.bars i:nth-child(4){background:var(--fuchsia)}
+
+/* Portada (solo en el repertorio) */
+.hero{padding:26px 0 8px}
+.eyebrow{
+  margin:0 0 8px;font:700 13px/1.3 var(--font-body);
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);
+}
+.logo{
+  margin:0;font:900 clamp(72px,22vw,132px)/.84 var(--font-display);
+  text-transform:uppercase;letter-spacing:-.01em;
+}
+.logo span{color:var(--yellow)}
+.tagline{margin:16px 0 0;font:600 21px/1.3 var(--font-body)}
+.hero .bars{margin-top:20px}
+.facts{
+  margin:16px 0 0;padding:0;list-style:none;
+  display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-soft);font-size:15px;
+}
+
+.section{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  margin:30px 0 12px;
+  font:800 26px/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;
+}
+.section .count{font:500 14px/1.3 var(--font-body);letter-spacing:0;text-transform:none;color:var(--ink-soft)}
+
+/* Boleto = una canción */
+.tickets{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticket{
+  --accent:var(--yellow);
+  display:grid;grid-template-columns:var(--stub) 1fr;align-items:stretch;
+  min-height:68px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  color:inherit;text-decoration:none;
+  -webkit-mask:
+    radial-gradient(circle 7px at calc(var(--stub) + 2px) 0,#0000 97%,#000) top/100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(var(--stub) + 2px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 7px at calc(var(--stub) + 2px) 0,#0000 97%,#000) top/100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(var(--stub) + 2px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+}
+.ticket:hover{background:var(--paper-hi)}
+.ticket:active{transform:scale(.995)}
+.ticket:focus-visible{outline-offset:-4px}
+.ticket.is-last{border-color:var(--accent)}
+.stub{display:grid;place-items:center;padding:8px 0}
+.stub b{
+  font:800 34px/1 var(--font-display);color:var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.info{
+  min-width:0;border-left:2px dashed var(--line);
+  padding:12px 14px 12px 16px;
+  display:grid;gap:2px;align-content:center;
+}
+.name{font:700 19px/1.2 var(--font-body);overflow-wrap:anywhere}
+.detail{color:var(--ink-soft);font-size:14px;line-height:1.3}
+.here{
+  justify-self:start;margin-top:6px;
+  font:700 12px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:5px 9px;
+}
+.resume{border-width:2px;margin-bottom:6px}
+.resume .name{font-size:20px}
+
+/* Vista de canción */
+.mini{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.back{
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 6px 0 0;
+  color:var(--ink);font-weight:700;text-decoration:none;
+}
+.back:hover{text-decoration:underline;text-underline-offset:4px}
+.mark{font:800 18px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.stage{
+  --accent:var(--yellow);
+  margin-top:10px;padding:20px 20px 22px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+}
+.stage .eyebrow{color:var(--accent);margin-top:22px}
+.song-title{
+  margin:0;font:900 clamp(34px,10vw,72px)/.98 var(--font-display);
+  text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;
+}
+.byline{margin:14px 0 0;color:var(--ink-soft);font-size:16px}
+.actions{display:grid;gap:12px;margin-top:28px}
+.btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:64px;padding:12px 18px;border-radius:var(--r);
+  font:800 20px/1.2 var(--font-body);text-align:center;text-decoration:none;
+}
+.btn small{font:500 14px/1.3 var(--font-body)}
+.btn.primary{background:var(--yellow);color:var(--bg)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary:active{transform:translateY(1px)}
+.btn.ghost{border:2px solid var(--line);color:var(--ink)}
+.btn.ghost small{color:var(--ink-soft)}
+.btn.ghost:hover{background:var(--paper-hi)}
+.btn:focus-visible{outline-color:var(--ink)}
+
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.pg{
+  display:grid;gap:2px;align-content:center;min-height:var(--tap);
+  padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  color:inherit;text-decoration:none;
+}
+.pg:hover{background:var(--paper-hi)}
+.pg.next{text-align:right}
+.pg .dir{color:var(--ink-soft);font-size:13px;font-weight:600}
+.pg .ttl{font-weight:700;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+
+
+@media (prefers-reduced-motion:no-preference){
+  .ticket,.btn,.pg{transition:background-color .15s,transform .1s,filter .15s}
+}
+
+/* Navegación solo con CSS: cada canción se muestra cuando es el destino (#cancion-N) */
+.ticket[hidden]{display:none}
+.song{display:none}
+.song:target{display:block}
+body:has(.song:target) .hero,
+body:has(.song:target) #home{display:none}
+.pg-empty{visibility:hidden}
+html{scroll-behavior:auto}
+
+/* Escala grande: sin textos de apoyo, todo se lee mejor y se toca más fácil */
+body{font-size:19px}
+.wrap{max-width:640px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.hero{padding:30px 0 10px}
+.eyebrow{font-size:15px}
+.logo{font-size:clamp(80px,23.5vw,160px)}
+.tagline{font-size:26px;margin-top:18px}
+.hero .bars{margin-top:24px}
+.bars i{height:10px}
+.facts{font-size:18px;gap:6px 22px;margin-top:18px}
+.section{font-size:32px;margin:34px 0 14px}
+.section .count{font-size:16px}
+.tickets{gap:12px}
+.ticket{--stub:76px;min-height:84px}
+.stub b{font-size:42px}
+.info{padding:14px 16px 14px 18px}
+.name{font-size:23px}
+.detail{font-size:16px}
+.here{font-size:13px;padding:6px 11px}
+.resume .name{font-size:24px}
+.mini{padding-top:6px}
+.back{min-height:56px;font-size:20px}
+.mark{font-size:22px}
+.stage{padding:24px 22px 28px}
+.stage .eyebrow{font-size:16px;margin-top:26px}
+.song-title{font-size:clamp(40px,11.5vw,88px)}
+.byline{font-size:19px;margin-top:16px}
+.actions{margin-top:34px;gap:14px}
+.btn{min-height:80px;font-size:25px}
+.pager{gap:14px;margin-top:24px}
+.pg{min-height:76px;padding:12px 16px}
+.pg .dir{font-size:15px}
+.pg .ttl{font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" id="hero">
+    <p class="eyebrow">Israel 49</p>
+    <h1 class="logo">Casi <span>50</span></h1>
+    <p class="tagline">El concierto de mi vida</p>
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <ul class="facts">
+      <li>Sábado 5 de diciembre de 2026</li>
+      <li>20h00</li>
+      <li>Villa Club</li>
+    </ul>
+  </header>
+  <main>
+  <section id="home">
+    <a class="ticket resume is-last" id="seguir" href="#cancion-1" hidden style="--accent:var(--yellow)">
+      <span class="stub"><b id="seguir-n">01</b></span>
+      <span class="info"><span class="name">Seguir donde ibas</span><span class="detail" id="seguir-t"></span></span>
+    </a>
+    <h2 class="section" id="repertorio"><span>Repertorio</span><span class="count">16 canciones · 1 h 6 min</span></h2>
+    <ol class="tickets">
+      <li><a class="ticket" href="#cancion-1" data-n="1" data-title="Quién" style="--accent:var(--yellow)"><span class="stub"><b>01</b></span><span class="info"><span class="name">Quién</span><span class="detail">Quién Dijo Ayer · 4:16</span></span></a></li>
+      <li><a class="ticket" href="#cancion-2" data-n="2" data-title="A Ti" style="--accent:var(--violet)"><span class="stub"><b>02</b></span><span class="info"><span class="name">A Ti</span><span class="detail">Adentro · 4:50</span></span></a></li>
+      <li><a class="ticket" href="#cancion-3" data-n="3" data-title="El Problema" style="--accent:var(--turquoise)"><span class="stub"><b>03</b></span><span class="info"><span class="name">El Problema</span><span class="detail">Santo Pecado · 5:30</span></span></a></li>
+      <li><a class="ticket" href="#cancion-4" data-n="4" data-title="Minutos" style="--accent:var(--fuchsia)"><span class="stub"><b>04</b></span><span class="info"><span class="name">Minutos</span><span class="detail">Santo Pecado · 4:07</span></span></a></li>
+      <li><a class="ticket" href="#cancion-5" data-n="5" data-title="El Bobo" style="--accent:var(--yellow)"><span class="stub"><b>05</b></span><span class="info"><span class="name">El Bobo</span><span class="detail">El Bobo · 4:08</span></span></a></li>
+      <li><a class="ticket" href="#cancion-6" data-n="6" data-title="El Flechazo y la Secuela" style="--accent:var(--violet)"><span class="stub"><b>06</b></span><span class="info"><span class="name">El Flechazo y la Secuela</span><span class="detail">Negro · 3:31</span></span></a></li>
+      <li><a class="ticket" href="#cancion-7" data-n="7" data-title="Viaje" style="--accent:var(--turquoise)"><span class="stub"><b>07</b></span><span class="info"><span class="name">Viaje</span><span class="detail">Viaje · 3:56</span></span></a></li>
+      <li><a class="ticket" href="#cancion-8" data-n="8" data-title="A la Luna en Bicicleta" style="--accent:var(--fuchsia)"><span class="stub"><b>08</b></span><span class="info"><span class="name">A la Luna en Bicicleta</span><span class="detail">Viaje · 3:30</span></span></a></li>
+      <li><a class="ticket" href="#cancion-9" data-n="9" data-title="Apnea" style="--accent:var(--yellow)"><span class="stub"><b>09</b></span><span class="info"><span class="name">Apnea</span><span class="detail">Viaje · 4:04</span></span></a></li>
+      <li><a class="ticket" href="#cancion-10" data-n="10" data-title="Invertebrado" style="--accent:var(--violet)"><span class="stub"><b>10</b></span><span class="info"><span class="name">Invertebrado</span><span class="detail">Viaje · 4:23</span></span></a></li>
+      <li><a class="ticket" href="#cancion-11" data-n="11" data-title="Ella" style="--accent:var(--turquoise)"><span class="stub"><b>11</b></span><span class="info"><span class="name">Ella</span><span class="detail">Circo Soledad · 3:18</span></span></a></li>
+      <li><a class="ticket" href="#cancion-12" data-n="12" data-title="Tocando Fondo" style="--accent:var(--fuchsia)"><span class="stub"><b>12</b></span><span class="info"><span class="name">Tocando Fondo</span><span class="detail">5to Piso · 4:28</span></span></a></li>
+      <li><a class="ticket" href="#cancion-13" data-n="13" data-title="Hoy Es Un Buen Día Para Empezar" style="--accent:var(--yellow)"><span class="stub"><b>13</b></span><span class="info"><span class="name">Hoy Es Un Buen Día Para Empezar</span><span class="detail">Sin Daños A Terceros · 5:15</span></span></a></li>
+      <li><a class="ticket" href="#cancion-14" data-n="14" data-title="Cómo Duele" style="--accent:var(--violet)"><span class="stub"><b>14</b></span><span class="info"><span class="name">Cómo Duele</span><span class="detail">5to Piso · 3:30</span></span></a></li>
+      <li><a class="ticket" href="#cancion-15" data-n="15" data-title="Poquita Fe" style="--accent:var(--turquoise)"><span class="stub"><b>15</b></span><span class="info"><span class="name">Poquita Fe</span><span class="detail">SECO · 4:25</span></span></a></li>
+      <li><a class="ticket" href="#cancion-16" data-n="16" data-title="Usted" style="--accent:var(--fuchsia)"><span class="stub"><b>16</b></span><span class="info"><span class="name">Usted</span><span class="detail">Poquita Ropa · 3:16</span></span></a></li>
+    </ol>
+  </section>
+
+  <section class="song" id="cancion-1" aria-labelledby="titulo-1">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--yellow)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 1 de 16</p>
+      <h2 class="song-title" id="titulo-1">Quién</h2>
+      <p class="byline">Quién Dijo Ayer · 4:16</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/1020496/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/07teadPIKom0bfxlo1ATAj">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><span class="pg pg-empty" aria-hidden="true"></span><a class="pg next" href="#cancion-2"><span class="dir">Siguiente →</span><span class="ttl">A Ti</span></a></nav>
+  </section>
+  <section class="song" id="cancion-2" aria-labelledby="titulo-2">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--violet)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 2 de 16</p>
+      <h2 class="song-title" id="titulo-2">A Ti</h2>
+      <p class="byline">Adentro · 4:50</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/412283/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/5CcBo88PRHzJeQdiE5mBNi">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-1"><span class="dir">← Anterior</span><span class="ttl">Quién</span></a><a class="pg next" href="#cancion-3"><span class="dir">Siguiente →</span><span class="ttl">El Problema</span></a></nav>
+  </section>
+  <section class="song" id="cancion-3" aria-labelledby="titulo-3">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--turquoise)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 3 de 16</p>
+      <h2 class="song-title" id="titulo-3">El Problema</h2>
+      <p class="byline">Santo Pecado · 5:30</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/70216/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/4xOH4JowajfqHegIJ07EJV">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-2"><span class="dir">← Anterior</span><span class="ttl">A Ti</span></a><a class="pg next" href="#cancion-4"><span class="dir">Siguiente →</span><span class="ttl">Minutos</span></a></nav>
+  </section>
+  <section class="song" id="cancion-4" aria-labelledby="titulo-4">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--fuchsia)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 4 de 16</p>
+      <h2 class="song-title" id="titulo-4">Minutos</h2>
+      <p class="byline">Santo Pecado · 4:07</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/76338/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/2vGUmuGUjtUG7iM5yTHKkZ">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-3"><span class="dir">← Anterior</span><span class="ttl">El Problema</span></a><a class="pg next" href="#cancion-5"><span class="dir">Siguiente →</span><span class="ttl">El Bobo</span></a></nav>
+  </section>
+  <section class="song" id="cancion-5" aria-labelledby="titulo-5">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--yellow)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 5 de 16</p>
+      <h2 class="song-title" id="titulo-5">El Bobo</h2>
+      <p class="byline">El Bobo · 4:08</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/el-bobo/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/5E0kv8h5M71Nk1z52QzYVc">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-4"><span class="dir">← Anterior</span><span class="ttl">Minutos</span></a><a class="pg next" href="#cancion-6"><span class="dir">Siguiente →</span><span class="ttl">El Flechazo y la Secuela</span></a></nav>
+  </section>
+  <section class="song" id="cancion-6" aria-labelledby="titulo-6">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--violet)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 6 de 16</p>
+      <h2 class="song-title" id="titulo-6">El Flechazo y la Secuela</h2>
+      <p class="byline">Negro · 3:31</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/el-flechazo-y-la-secuela/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/71voxRwvbSZY7sc2usxJEc">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-5"><span class="dir">← Anterior</span><span class="ttl">El Bobo</span></a><a class="pg next" href="#cancion-7"><span class="dir">Siguiente →</span><span class="ttl">Viaje</span></a></nav>
+  </section>
+  <section class="song" id="cancion-7" aria-labelledby="titulo-7">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--turquoise)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 7 de 16</p>
+      <h2 class="song-title" id="titulo-7">Viaje</h2>
+      <p class="byline">Viaje · 3:56</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/viaje/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/21NeSKc7x9XpUm5XJRCWCB">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-6"><span class="dir">← Anterior</span><span class="ttl">El Flechazo y la Secuela</span></a><a class="pg next" href="#cancion-8"><span class="dir">Siguiente →</span><span class="ttl">A la Luna en Bicicleta</span></a></nav>
+  </section>
+  <section class="song" id="cancion-8" aria-labelledby="titulo-8">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--fuchsia)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 8 de 16</p>
+      <h2 class="song-title" id="titulo-8">A la Luna en Bicicleta</h2>
+      <p class="byline">Viaje · 3:30</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/a-la-luna-en-bicicleta/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/51U1nmLscLugsUQ3Esx4hi">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-7"><span class="dir">← Anterior</span><span class="ttl">Viaje</span></a><a class="pg next" href="#cancion-9"><span class="dir">Siguiente →</span><span class="ttl">Apnea</span></a></nav>
+  </section>
+  <section class="song" id="cancion-9" aria-labelledby="titulo-9">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--yellow)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 9 de 16</p>
+      <h2 class="song-title" id="titulo-9">Apnea</h2>
+      <p class="byline">Viaje · 4:04</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/apnea/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/63z9zAp64gmL5hhCFuFRuh">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-8"><span class="dir">← Anterior</span><span class="ttl">A la Luna en Bicicleta</span></a><a class="pg next" href="#cancion-10"><span class="dir">Siguiente →</span><span class="ttl">Invertebrado</span></a></nav>
+  </section>
+  <section class="song" id="cancion-10" aria-labelledby="titulo-10">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--violet)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 10 de 16</p>
+      <h2 class="song-title" id="titulo-10">Invertebrado</h2>
+      <p class="byline">Viaje · 4:23</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/invertebrado/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/2ggs4CufkYcexL2SCqm7Ef">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-9"><span class="dir">← Anterior</span><span class="ttl">Apnea</span></a><a class="pg next" href="#cancion-11"><span class="dir">Siguiente →</span><span class="ttl">Ella</span></a></nav>
+  </section>
+  <section class="song" id="cancion-11" aria-labelledby="titulo-11">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--turquoise)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 11 de 16</p>
+      <h2 class="song-title" id="titulo-11">Ella</h2>
+      <p class="byline">Circo Soledad · 3:18</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/ella/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/3TgDFUWNami3fJyxSfjJzk">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-10"><span class="dir">← Anterior</span><span class="ttl">Invertebrado</span></a><a class="pg next" href="#cancion-12"><span class="dir">Siguiente →</span><span class="ttl">Tocando Fondo</span></a></nav>
+  </section>
+  <section class="song" id="cancion-12" aria-labelledby="titulo-12">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--fuchsia)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 12 de 16</p>
+      <h2 class="song-title" id="titulo-12">Tocando Fondo</h2>
+      <p class="byline">5to Piso · 4:28</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/1375709/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/7cUR1RHj77EiYzOqpq7LRX">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-11"><span class="dir">← Anterior</span><span class="ttl">Ella</span></a><a class="pg next" href="#cancion-13"><span class="dir">Siguiente →</span><span class="ttl">Hoy Es Un Buen Día Para Empezar</span></a></nav>
+  </section>
+  <section class="song" id="cancion-13" aria-labelledby="titulo-13">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--yellow)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 13 de 16</p>
+      <h2 class="song-title" id="titulo-13">Hoy Es Un Buen Día Para Empezar</h2>
+      <p class="byline">Sin Daños A Terceros · 5:15</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/2134/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/4VuArH3eolN0d2JkBc1Nli">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-12"><span class="dir">← Anterior</span><span class="ttl">Tocando Fondo</span></a><a class="pg next" href="#cancion-14"><span class="dir">Siguiente →</span><span class="ttl">Cómo Duele</span></a></nav>
+  </section>
+  <section class="song" id="cancion-14" aria-labelledby="titulo-14">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--violet)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 14 de 16</p>
+      <h2 class="song-title" id="titulo-14">Cómo Duele</h2>
+      <p class="byline">5to Piso · 3:30</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/1347416/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/0KndOi3h1wZHcWqIuFmkaF">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-13"><span class="dir">← Anterior</span><span class="ttl">Hoy Es Un Buen Día Para Empezar</span></a><a class="pg next" href="#cancion-15"><span class="dir">Siguiente →</span><span class="ttl">Poquita Fe</span></a></nav>
+  </section>
+  <section class="song" id="cancion-15" aria-labelledby="titulo-15">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--turquoise)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 15 de 16</p>
+      <h2 class="song-title" id="titulo-15">Poquita Fe</h2>
+      <p class="byline">SECO · 4:25</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/poquita-fe/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/63SSqLhh4k8ko4m4KxMuK6">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-14"><span class="dir">← Anterior</span><span class="ttl">Cómo Duele</span></a><a class="pg next" href="#cancion-16"><span class="dir">Siguiente →</span><span class="ttl">Usted</span></a></nav>
+  </section>
+  <section class="song" id="cancion-16" aria-labelledby="titulo-16">
+    <div class="mini"><a class="back" href="#repertorio">← Repertorio</a><span class="mark">Casi 50</span></div>
+    <article class="stage" style="--accent:var(--fuchsia)">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="eyebrow">Canción 16 de 16</p>
+      <h2 class="song-title" id="titulo-16">Usted</h2>
+      <p class="byline">Poquita Ropa · 3:16</p>
+      <div class="actions">
+        <a class="btn primary" href="https://www.letras.com/arjona-ricardo/1734308/">Ver la letra</a>
+        <a class="btn ghost" href="https://open.spotify.com/track/4FuMhL7M7Kqdf526MPpraF">Escuchar en Spotify</a>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Cambiar de canción"><a class="pg" href="#cancion-15"><span class="dir">← Anterior</span><span class="ttl">Poquita Fe</span></a><span class="pg next pg-empty" aria-hidden="true"></span></nav>
+  </section>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  // Extra opcional: recuerda en este teléfono la última canción abierta. Sin JavaScript todo lo demás funciona igual.
+  var KEY = 'casi50-ultima', TOTAL = 16;
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function read() {
+    try { var v = parseInt(localStorage.getItem(KEY), 10); return v >= 1 && v <= TOTAL ? v : 0; } catch (e) { return 0; }
+  }
+  function save(n) { try { localStorage.setItem(KEY, String(n)); } catch (e) { /* sin almacenamiento */ } }
+  function current() {
+    var m = /^#cancion-(\d{1,2})$/.exec(location.hash);
+    var n = m ? parseInt(m[1], 10) : 0;
+    return n >= 1 && n <= TOTAL ? n : 0;
+  }
+  var ACCENT = ['var(--yellow)', 'var(--violet)', 'var(--turquoise)', 'var(--fuchsia)'];
+  function paint() {
+    var last = read();
+    var seguir = document.getElementById('seguir');
+    each(document.querySelectorAll('#home .tickets .ticket'), function (a) {
+      var n = parseInt(a.getAttribute('data-n'), 10);
+      var info = a.querySelector('.info');
+      var badge = info.querySelector('.here');
+      if (n === last) {
+        a.className = 'ticket is-last';
+        if (!badge) { badge = document.createElement('span'); badge.className = 'here'; badge.textContent = 'Vas aquí'; info.appendChild(badge); }
+        seguir.href = '#cancion-' + n;
+        seguir.style.setProperty('--accent', ACCENT[(n - 1) % 4]);
+        document.getElementById('seguir-n').textContent = (n < 10 ? '0' : '') + n;
+        document.getElementById('seguir-t').textContent = 'Canción ' + n + ' · ' + a.getAttribute('data-title');
+      } else {
+        a.className = 'ticket';
+        if (badge) info.removeChild(badge);
+      }
+    });
+    seguir.hidden = !last;
+  }
+  function onRoute() {
+    var n = current();
+    if (n) {
+      save(n);
+      document.title = document.getElementById('titulo-' + n).textContent + ' · Letras Casi 50';
+    } else {
+      document.title = 'Letras Casi 50';
+    }
+    paint();
+  }
+  // Fuera del visor de Claude (archivo propio o hosting), los enlaces externos se abren en pestaña nueva
+  if (window.self === window.top) {
+    each(document.querySelectorAll('a.btn'), function (a) { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+  }
+  window.addEventListener('hashchange', onRoute);
+  onRoute();
+})();
+</script>
+</body>
+</html>
